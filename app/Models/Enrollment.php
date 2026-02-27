@@ -1,40 +1,90 @@
 <?php
+
+declare(strict_types=1);
+
 namespace App\Models;
 
 use App\Core\Model;
 
-
-class Enrollment extends Model{
-    public function create($studentId, $courseId){
-        $rqt = "INSERT INTO enrollments(student_id,cours_id) VALUES(:s_id, :c_id)";
-        $res = $this->db->prepare($rqt);
-        try{
-            return $res->execute([
-                ':s_id' => $studentId,
-                ':c_id' => $courseId
+class Enrollment extends Model
+{
+    public function enrollStudent(int $studentId, int $courseId): bool
+    {
+        $stmt = $this->db->prepare('
+            INSERT INTO enrollments (student_id, course_id)
+            VALUES (:student_id, :course_id)
+        ');
+        try {
+            return $stmt->execute([
+                ':student_id' => $studentId,
+                ':course_id' => $courseId,
             ]);
-        }
-        catch(\PDOException $e){
+        } catch (\PDOException $exception) {
             return false;
         }
     }
-    public function getStudentEnrollements($studentId){
-        $rqt = "SELECT c.* , e.enrollment_date
-        FROM courses c JOIN enrollments e ON c.course_id=e.course_id
-        WHERE e.student_id = :s_id ORDER BY e.enrollment_date DESC";
-        $res = $this->db->prepare($rqt);
-        $res->execute([':s_id'=>$studentId]);
-        return $res->fetchAll();
+
+    public function updateProgress(int $studentId, int $courseId, int $percentage): bool
+    {
+        $stmt = $this->db->prepare('
+            UPDATE enrollments
+            SET progress_percentage = :percentage
+            WHERE student_id = :student_id AND course_id = :course_id
+        ');
+        return $stmt->execute([
+            ':percentage' => $percentage,
+            ':student_id' => $studentId,
+            ':course_id' => $courseId,
+        ]);
     }
 
-    public function isEnrolled($studentId, $courseId){
-        $rqt = "SELECT * FROM enrollments WHERE student_id = :s_id AND course_id = :c_id";
-        $res = $this->db->prepare($rqt);
-        $res->execute([
-            ':s_id' => $studentId,
-            'c_id' => $courseId
+    public function getStudentEnrollments(int $studentId): array
+    {
+        $stmt = $this->db->prepare('
+            SELECT e.*, c.title, c.description, c.thumbnail, c.difficulty_level, c.duration_weeks
+            FROM enrollments e
+            JOIN courses c ON c.id = e.course_id
+            WHERE e.student_id = :student_id
+            ORDER BY e.enrollment_date DESC
+        ');
+        $stmt->execute([':student_id' => $studentId]);
+        return $stmt->fetchAll();
+    }
+
+    public function completeCourse(int $studentId, int $courseId): bool
+    {
+        $stmt = $this->db->prepare('
+            UPDATE enrollments
+            SET status = "completed", progress_percentage = 100, completed_at = NOW()
+            WHERE student_id = :student_id AND course_id = :course_id
+        ');
+        return $stmt->execute([
+            ':student_id' => $studentId,
+            ':course_id' => $courseId,
         ]);
-        return (bool) $res->fetch();
+    }
+
+    public function isStudentEnrolled(int $studentId, int $courseId): bool
+    {
+        $stmt = $this->db->prepare('
+            SELECT 1 FROM enrollments WHERE student_id = :student_id AND course_id = :course_id
+        ');
+        $stmt->execute([
+            ':student_id' => $studentId,
+            ':course_id' => $courseId,
+        ]);
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public function touchLastAccessed(int $studentId, int $courseId): bool
+    {
+        $stmt = $this->db->prepare('
+            UPDATE enrollments SET last_accessed = NOW()
+            WHERE student_id = :student_id AND course_id = :course_id
+        ');
+        return $stmt->execute([
+            ':student_id' => $studentId,
+            ':course_id' => $courseId,
+        ]);
     }
 }
-?>

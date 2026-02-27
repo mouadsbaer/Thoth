@@ -1,78 +1,257 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controllers;
 
+use App\Core\Auth;
 use App\Core\Controller;
+use App\Core\ValidatesInput;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Student;
 
-require_once __DIR__ . '/../Models/Course.php';
-require_once __DIR__ . '/../Models/Ebrollment.php';
+class StudentController extends Controller
+{
+    use ValidatesInput;
 
-    class StudentController extends Controller{
-        public function __construct(){
-            if(!isset($_SESSION['student_id'])){
-                $this->redirect('/login');
-            }
-        }
+    public function dashboard(): void
+    {
+        $student = Auth::user();
+        $enrollmentModel = new Enrollment();
+        $courseModel = new Course();
 
-        public function dashboard()
-        {
-            $coursModel = new Course();
+        $studentId = (int) $student['id'];
+        $enrollments = $enrollmentModel->getStudentEnrollments($studentId);
+        $enrolledIds = array_column($enrollments, 'course_id');
 
-            $enrollmentModel = new Enrollment();
+        $publishedCourses = $courseModel->getPublishedCourses();
+        $recommended = array_values(array_filter($publishedCourses, function ($course) use ($enrolledIds) {
+            return !in_array($course['id'], $enrolledIds, true);
+        }));
 
-            $studentId = $_SESSION['student_id'];
-
-            $allCourses = $coursModel->getAll();
-
-            $myEnrollments = $enrollmentModel->getStudentEnrollements($studentId);
-
-            $enrolledCourseId = array_column($myEnrollments , 'id');
-
-            foreach($allCourses as &$course){
-                $course['is_enrolled'] = in_array($course['id'], $enrolledCourseId);
-            }
-
-            $this->view('student/dashboard',[
-                'courses' => $allCourses,
-                'my_enrollments' => $myEnrollments
-            ]);
-
-        }
-        public function course($id){
-            $coursModel = new Course();
-            $enrollmentModel = new Enrollment();
-
-            $studentId = $_SESSION['student_id'];
-
-            $course = $coursModel->getById($id);
-
-            if(!$course){
-                $msg = "Cours not found";
-                return;
-            }
-
-            $isEnrolled = $enrollmentModel->isEnrolled($studentId, $id);
-
-            $this->view('student/course', [
-                'course' => $course,
-                'is_enrolled' => $isEnrolled
-            ]);
-        }
-
-        public function enroll($id){
-            $enrollmentModel = new Enrollment();
-            $studentId = $_SESSION['student_id'];
-
-            if($enrollmentModel->create($studentId, $id)){
-                $this->redirect('/student/dashboard');
-            }
-            else{
-                $this->redirect('/student/course/'. $id);
-            }
-        }
+        $this->view('student/dashboard', [
+            'student' => $student,
+            'enrollments' => $enrollments,
+            'recommended' => $recommended,
+        ]);
     }
 
+    public function showCourse(string $id): void
+    {
+        $studentId = Auth::id();
+        $courseModel = new Course();
+        $enrollmentModel = new Enrollment();
 
-?>
+        $course = $courseModel->findById((int) $id);
+        if (!$course) {
+            $this->flash('error', 'Course not found.');
+            $this->redirect('/student/dashboard');
+        }
+
+        $isEnrolled = $enrollmentModel->isStudentEnrolled($studentId, (int) $id);
+        if ($isEnrolled) {
+            $enrollmentModel->touchLastAccessed($studentId, (int) $id);
+        }
+
+        $this->view('student/course-details', [
+            'course' => $course,
+            'isEnrolled' => $isEnrolled,
+            'csrf' => $this->csrfToken(),
+        ]);
+    }
+
+    public function enroll(string $courseId): void
+    {
+        $this->verifyCsrf($_POST['csrf_token'] ?? null);
+
+        $studentId = Auth::id();
+        $enrollmentModel = new Enrollment();
+
+        if ($enrollmentModel->isStudentEnrolled($studentId, (int) $courseId)) {
+            $this->flash('warning', 'You are already enrolled in this course.');
+            $this->redirect('/student/course/' . $courseId);
+        }
+
+        if ($enrollmentModel->enrollStudent($studentId, (int) $courseId)) {
+            $this->flash('success', 'Enrollment successful!');
+            $this->redirect('/student/dashboard');
+        }
+
+        $this->flash('error', 'Enrollment failed. Please try again.');
+        $this->redirect('/student/course/' . $courseId);
+    }
+
+    public function profile(): void
+    {
+        $student = Auth::user();
+
+        $this->view('student/profile', [
+            'student' => $student,
+            'csrf' => $this->csrfToken(),
+        ]);
+    }
+
+    public function updateProfile(): void
+    {
+        $this->verifyCsrf($_POST['csrf_token'] ?? null);
+
+        $studentId = Auth::id();
+        $name = $this->sanitizeString($_POST['name'] ?? '');
+        $email = $this->sanitizeString($_POST['email'] ?? '');
+        $password = $_POST['password'] ?? '';
+
+        if ($name === '' || !$this->validateEmail($email)) {
+            $this->flash('error', 'Please provide valid profile data.');
+            $this->redirect('/student/profile');
+        }
+
+        $studentModel = new Student();
+        if ($studentModel->emailExistsForOther($email, $studentId)) {
+            $this->flash('error', 'Email address already in use.');
+            $this->redirect('/student/profile');
+        }
+
+        $studentModel->updateProfile($studentId, $name, $email);
+
+        if ($password !== '') {
+            if (!$this->validatePassword($password)) {
+                $this->flash('error', 'Password does not meet requirements.');
+                $this->redirect('/student/profile');
+            }
+            $studentModel->updatePassword($studentId, $password);
+        }
+
+        $this->flash('success', 'Profile updated successfully.');
+        $this->redirect('/student/profile');
+    }
+}
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\Auth;
+use App\Core\Controller;
+use App\Core\Session;
+use App\Core\ValidatesInput;
+use App\Models\Course;
+use App\Models\Enrollment;
+use App\Models\Student;
+
+class StudentController extends Controller
+{
+    use ValidatesInput;
+
+    public function dashboard(): void
+    {
+        $student = Auth::user();
+        $enrollmentModel = new Enrollment();
+        $courseModel = new Course();
+
+        $studentId = (int) $student['id'];
+        $enrollments = $enrollmentModel->getStudentEnrollments($studentId);
+        $enrolledIds = array_column($enrollments, 'course_id');
+
+        $publishedCourses = $courseModel->getPublishedCourses();
+        $recommended = array_values(array_filter($publishedCourses, function ($course) use ($enrolledIds) {
+            return !in_array($course['id'], $enrolledIds, true);
+        }));
+
+        $this->view('student/dashboard', [
+            'student' => $student,
+            'enrollments' => $enrollments,
+            'recommended' => $recommended,
+        ]);
+    }
+
+    public function showCourse(string $id): void
+    {
+        $studentId = Auth::id();
+        $courseModel = new Course();
+        $enrollmentModel = new Enrollment();
+
+        $course = $courseModel->findById((int) $id);
+        if (!$course) {
+            $this->flash('error', 'Course not found.');
+            $this->redirect('/student/dashboard');
+        }
+
+        $isEnrolled = $enrollmentModel->isStudentEnrolled($studentId, (int) $id);
+        if ($isEnrolled) {
+            $enrollmentModel->touchLastAccessed($studentId, (int) $id);
+        }
+
+        $this->view('student/course-details', [
+            'course' => $course,
+            'isEnrolled' => $isEnrolled,
+            'csrf' => $this->csrfToken(),
+        ]);
+    }
+
+    public function enroll(string $courseId): void
+    {
+        $this->verifyCsrf($_POST['csrf_token'] ?? null);
+
+        $studentId = Auth::id();
+        $enrollmentModel = new Enrollment();
+
+        if ($enrollmentModel->isStudentEnrolled($studentId, (int) $courseId)) {
+            $this->flash('warning', 'You are already enrolled in this course.');
+            $this->redirect('/student/course/' . $courseId);
+        }
+
+        if ($enrollmentModel->enrollStudent($studentId, (int) $courseId)) {
+            $this->flash('success', 'Enrollment successful!');
+            $this->redirect('/student/dashboard');
+        }
+
+        $this->flash('error', 'Enrollment failed. Please try again.');
+        $this->redirect('/student/course/' . $courseId);
+    }
+
+    public function profile(): void
+    {
+        $student = Auth::user();
+
+        $this->view('student/profile', [
+            'student' => $student,
+            'csrf' => $this->csrfToken(),
+        ]);
+    }
+
+    public function updateProfile(): void
+    {
+        $this->verifyCsrf($_POST['csrf_token'] ?? null);
+
+        $studentId = Auth::id();
+        $name = $this->sanitizeString($_POST['name'] ?? '');
+        $email = $this->sanitizeString($_POST['email'] ?? '');
+        $password = $_POST['password'] ?? '';
+
+        if ($name === '' || !$this->validateEmail($email)) {
+            $this->flash('error', 'Please provide valid profile data.');
+            $this->redirect('/student/profile');
+        }
+
+        $studentModel = new Student();
+        if ($studentModel->emailExistsForOther($email, $studentId)) {
+            $this->flash('error', 'Email address already in use.');
+            $this->redirect('/student/profile');
+        }
+
+        $studentModel->updateProfile($studentId, $name, $email);
+
+        if ($password !== '') {
+            if (!$this->validatePassword($password)) {
+                $this->flash('error', 'Password does not meet requirements.');
+                $this->redirect('/student/profile');
+            }
+            $studentModel->updatePassword($studentId, $password);
+        }
+
+        $this->flash('success', 'Profile updated successfully.');
+        $this->redirect('/student/profile');
+    }
+}

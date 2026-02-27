@@ -1,7 +1,8 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteBase /Thoth/Public
+    RewriteBase /php_briefs/Thoth/public/
+
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^(.+) index.php?url=$1 [QSA,L]
+    RewriteRule ^ index.php [QSA,L]
 </IfModule>

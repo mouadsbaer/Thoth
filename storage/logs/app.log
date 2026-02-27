@@ -1,0 +1,33 @@
+
+[2026-02-27 13:47:59] PHP Error: session_start(): open(C:\xampp1\tmp\sess_a82e2v20idtnipmkosha6nsl2j, O_RDWR) failed: Permission denied (13) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:47:59] PHP Error: session_start(): Failed to read session data: files (path: C:\xampp1\tmp) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:47:59] Uncaught Exception: syntax error, unexpected token "<", expecting end of file
+[2026-02-27 13:48:05] PHP Error: session_start(): open(C:\xampp1\tmp\sess_a82e2v20idtnipmkosha6nsl2j, O_RDWR) failed: Permission denied (13) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:48:05] PHP Error: session_start(): Failed to read session data: files (path: C:\xampp1\tmp) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:48:05] Uncaught Exception: syntax error, unexpected token "<", expecting end of file
+[2026-02-27 13:48:06] PHP Error: session_start(): open(C:\xampp1\tmp\sess_a82e2v20idtnipmkosha6nsl2j, O_RDWR) failed: Permission denied (13) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:48:06] PHP Error: session_start(): Failed to read session data: files (path: C:\xampp1\tmp) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:48:06] Uncaught Exception: syntax error, unexpected token "<", expecting end of file
+[2026-02-27 13:48:25] PHP Error: session_start(): open(C:\xampp1\tmp\sess_gila55482g8c3ltvbaoaee3mai, O_RDWR) failed: Permission denied (13) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:48:25] PHP Error: session_start(): Failed to read session data: files (path: C:\xampp1\tmp) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:48:25] Uncaught Exception: syntax error, unexpected token "<", expecting end of file
+[2026-02-27 13:48:54] PHP Error: session_start(): open(C:\xampp1\tmp\sess_gila55482g8c3ltvbaoaee3mai, O_RDWR) failed: Permission denied (13) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:48:54] PHP Error: session_start(): Failed to read session data: files (path: C:\xampp1\tmp) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:29] PHP Error: session_start(): open(C:\xampp1\tmp\sess_gila55482g8c3ltvbaoaee3mai, O_RDWR) failed: Permission denied (13) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:29] PHP Error: session_start(): Failed to read session data: files (path: C:\xampp1\tmp) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:29] PHP Error: session_start(): open(C:\xampp1\tmp\sess_gila55482g8c3ltvbaoaee3mai, O_RDWR) failed: Permission denied (13) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:29] PHP Error: session_start(): Failed to read session data: files (path: C:\xampp1\tmp) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:29] PHP Error: session_start(): open(C:\xampp1\tmp\sess_gila55482g8c3ltvbaoaee3mai, O_RDWR) failed: Permission denied (13) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:29] PHP Error: session_start(): Failed to read session data: files (path: C:\xampp1\tmp) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:31] PHP Error: session_start(): open(C:\xampp1\tmp\sess_gila55482g8c3ltvbaoaee3mai, O_RDWR) failed: Permission denied (13) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:31] PHP Error: session_start(): Failed to read session data: files (path: C:\xampp1\tmp) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:31] PHP Error: session_start(): open(C:\xampp1\tmp\sess_gila55482g8c3ltvbaoaee3mai, O_RDWR) failed: Permission denied (13) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:31] PHP Error: session_start(): Failed to read session data: files (path: C:\xampp1\tmp) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:31] PHP Error: session_start(): open(C:\xampp1\tmp\sess_gila55482g8c3ltvbaoaee3mai, O_RDWR) failed: Permission denied (13) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:31] PHP Error: session_start(): Failed to read session data: files (path: C:\xampp1\tmp) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:32] PHP Error: session_start(): open(C:\xampp1\tmp\sess_gila55482g8c3ltvbaoaee3mai, O_RDWR) failed: Permission denied (13) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:32] PHP Error: session_start(): Failed to read session data: files (path: C:\xampp1\tmp) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:32] PHP Error: session_start(): open(C:\xampp1\tmp\sess_gila55482g8c3ltvbaoaee3mai, O_RDWR) failed: Permission denied (13) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:32] PHP Error: session_start(): Failed to read session data: files (path: C:\xampp1\tmp) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:32] PHP Error: session_start(): open(C:\xampp1\tmp\sess_gila55482g8c3ltvbaoaee3mai, O_RDWR) failed: Permission denied (13) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
+[2026-02-27 13:49:32] PHP Error: session_start(): Failed to read session data: files (path: C:\xampp1\tmp) in C:\xampp1\htdocs\php_briefs\Thoth\app\Core\Session.php:27
